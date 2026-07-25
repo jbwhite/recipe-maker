@@ -20,7 +20,7 @@ export default async function RecipeList() {
             <h1 className="text-3xl">Recipe List</h1>
             <ul className="list-disc pl-12">
                 {recipes.map(recipe => (
-                    <li key={recipe.id}><Link href={`/recipes/${recipe.id}`}>{recipe.title}</Link></li>
+                    <li key={recipe.id}><Link href={`/recipes/${recipe.id}`}>{recipe.title || "Unnamed Recipe" }</Link></li>
                 ))}
             </ul>
         </div>

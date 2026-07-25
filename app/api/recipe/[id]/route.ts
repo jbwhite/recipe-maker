@@ -24,3 +24,50 @@ export async function GET(
     tags: JSON.parse(recipe.tags),
     });
 }
+
+export async function DELETE(
+    request: Request,
+    { params }: { params: Promise<{ id: string }> }
+) {
+    const { id } = await params;
+
+    const db = await dbPromise;
+
+    await db.run(
+        "DELETE FROM recipe WHERE id = ?",
+        [id]
+    );
+
+    return new Response(null, { status: 204 });
+}
+
+export async function PUT(
+    request: Request,
+    { params }: { params: Promise<{ id: string }> }
+) {
+    const { id } = await params;
+    const recipe = await request.json();
+
+    const db = await dbPromise;
+
+    await db.run(
+        `
+        UPDATE recipe
+        SET
+            title = ?,
+            ingredients = ?,
+            instructions = ?,
+            tags = ?
+        WHERE id = ?
+        `,
+        [
+            recipe.title,
+            JSON.stringify(recipe.ingredients),
+            JSON.stringify(recipe.instructions),
+            JSON.stringify(recipe.tags),
+            id,
+        ]
+    );
+
+    return NextResponse.json({ id: Number(id) });
+}

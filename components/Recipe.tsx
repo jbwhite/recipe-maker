@@ -1,11 +1,8 @@
-export type RecipeProps = {
-    id: number;
-    title: string;
-    ingredients: string[];
-    instructions: string[];
-}
+import type { Recipe } from "@/types/recipe";
 
-export function Recipe(props: RecipeProps) {
+export type RecipeProps = Recipe;
+
+export function DisplayRecipe(props: RecipeProps) {
     return(
         <div>
             <h1 className="text-3xl my-12">{props.title}</h1>
