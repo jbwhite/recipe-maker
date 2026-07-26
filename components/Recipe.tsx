@@ -4,7 +4,7 @@ export type RecipeProps = Recipe;
 
 export function DisplayRecipe(props: RecipeProps) {
     return(
-        <div>
+        <div className="my-4">
             <h1 className="text-3xl my-12">{props.title}</h1>
             <h2 className="text-2xl mt-6">Ingredients</h2>
             <ul className="list-disc pl-12">

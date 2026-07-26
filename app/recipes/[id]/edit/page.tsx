@@ -2,6 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import FormInput from "@/components/FormInput";
+import TextArea from "@/components/TextArea";
+import ReactiveButton from "@/components/ReactiveButton";
+
 
 export default function EditRecipe() {
     const { id } = useParams<{ id: string }>();
@@ -11,6 +15,12 @@ export default function EditRecipe() {
     const [ingredients, setIngredients] = useState("");
     const [instructions, setInstructions] = useState("");
     const [tags, setTags] = useState("");
+
+    const formIsValid =
+        title.trim() !== "" &&
+        ingredients.trim() !== "" &&
+        instructions.trim() !== "";
+
 
     useEffect(() => {
         async function loadRecipe() {
@@ -47,39 +57,37 @@ export default function EditRecipe() {
 
     return (
         <form autoComplete="off" onSubmit={handleSubmit}>
-            <div>
-                <label>Title</label>
-                <input
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                />
-            </div>
+            <FormInput
+                label="Title"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Enter recipe title"
+            />
 
-            <div>
-                <label>Ingredients</label>
-                <textarea
-                    value={ingredients}
-                    onChange={(e) => setIngredients(e.target.value)}
-                />
-            </div>
+            <TextArea
+                label="Ingredients"
+                value={ingredients}
+                onChange={(e) => setIngredients(e.target.value)}
+                placeholder="Enter ingredients, one per line"
+                rows={6}
+            />
 
-            <div>
-                <label>Instructions</label>
-                <textarea
-                    value={instructions}
-                    onChange={(e) => setInstructions(e.target.value)}
-                />
-            </div>
+            <TextArea
+                label="Instructions"
+                value={instructions}
+                onChange={(e) => setInstructions(e.target.value)}
+                placeholder="Enter instructions, one per line"
+                rows={6}
+            />
 
-            <div>
-                <label>Tags</label>
-                <input
-                    value={tags}
-                    onChange={(e) => setTags(e.target.value)}
-                />
-            </div>
+            <FormInput
+                label="Tags"
+                value={tags}
+                onChange={(e) => setTags(e.target.value)}
+                placeholder="Enter tags, separated by commas"
+            />
 
-            <button type="submit">Save</button>
+            <ReactiveButton formIsValid={formIsValid} text="Save Recipe" />
         </form>
     );
 }

@@ -13,8 +13,8 @@ export default async function RecipeListPage({params}: {params: Promise<{id: str
         return <div>No recipes found</div>;
     }
     return(
-        <div className="min-h-screen">
-            <h1 className="text-3xl my-12">Recipe Listzzzzzz</h1>
+        <div>
+            <h1 className="text-3xl my-12">Recipe List</h1>
             {recipes.map(recipe => (
                 <DisplayRecipe key={recipe.id} id={recipe.id} title={recipe.title} ingredients={recipe.ingredients} instructions={recipe.instructions} />
             ))}

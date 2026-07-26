@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import FormInput from "@/components/FormInput";
+import TextArea from "@/components/TextArea";
+import ReactiveButton from "@/components/ReactiveButton";
 
 export default function CreateRecipePage() {
     const [title, setTitle] = useState("");
@@ -10,10 +13,14 @@ export default function CreateRecipePage() {
     const [tags, setTags] = useState("");
     const router = useRouter();
 
+    const formIsValid =
+        title.trim() !== "" &&
+        ingredients.trim() !== "" &&
+        instructions.trim() !== "";
+
 
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
-        console.log("Submitting recipe:", { title, ingredients, instructions });
 
         await fetch("/api/recipe", {
             method: "POST",
@@ -32,40 +39,38 @@ export default function CreateRecipePage() {
 
     return (
         <form autoComplete="off" onSubmit={handleSubmit}>
-            <div>
-                <label>Title</label>
-                <input
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                />
-            </div>
+            <FormInput
+                label="Title"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Enter recipe title"
+            />
 
-            <div>
-                <label>Ingredients</label>
-                <textarea
-                    value={ingredients}
-                    onChange={(e) => setIngredients(e.target.value)}
-                />
-            </div>
+            <TextArea
+                label="Ingredients"
+                value={ingredients}
+                onChange={(e) => setIngredients(e.target.value)}
+                placeholder="Enter ingredients, one per line"
+                rows={6}
+            />
 
-            <div>
-                <label>Instructions</label>
-                <textarea
-                    value={instructions}
-                    onChange={(e) => setInstructions(e.target.value)}
-                />
-            </div>
+            <TextArea
+                label="Instructions"
+                value={instructions}
+                onChange={(e) => setInstructions(e.target.value)}
+                placeholder="Enter instructions, one per line"
+                rows={6}
+            />
 
-            <div>
-                <label>Tags</label>
-                <input
-                    value={tags}
-                    onChange={(e) => setTags(e.target.value)}
-                />
-            </div>
+            <FormInput
+                label="Tags"
+                value={tags}
+                onChange={(e) => setTags(e.target.value)}
+                placeholder="Enter tags, separated by commas"
+            />
 
+            <ReactiveButton formIsValid={formIsValid} text="Create Recipe" />
 
-            <button type="submit">Create</button>
         </form>
     );
 }
