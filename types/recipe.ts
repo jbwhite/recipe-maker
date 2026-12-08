@@ -3,4 +3,6 @@ export type Recipe = {
     title: string;
     ingredients: string[];
     instructions: string[];
+    tags: string[];
+    favorite: boolean;
 }
