@@ -10,7 +10,9 @@ export async function GET() {
     ORDER BY id
   `);
 
-    return NextResponse.json(recipes);
+    return NextResponse.json(
+        recipes.map(recipe => ({ ...recipe, favorite: Boolean(recipe.favorite) }))
+    );
 }
 
 export async function POST(request: Request) {
@@ -20,13 +22,14 @@ export async function POST(request: Request) {
     const db = await dbPromise;
 
     const result = await db.run(`
-      INSERT INTO recipe (title, ingredients, instructions, tags)
-      VALUES (?, ?, ?, ?)
+      INSERT INTO recipe (title, ingredients, instructions, tags, favorite)
+      VALUES (?, ?, ?, ?, ?)
     `, [
         recipe.title,
         JSON.stringify(recipe.ingredients),
         JSON.stringify(recipe.instructions),
         JSON.stringify(recipe.tags),
+        recipe.favorite ? 1 : 0,
     ]);
 
     return NextResponse.json({
@@ -35,6 +38,7 @@ export async function POST(request: Request) {
         ingredients: recipe.ingredients,
         instructions: recipe.instructions,
         tags: recipe.tags,
+        favorite: Boolean(recipe.favorite),
     });
 }
 

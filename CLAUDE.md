@@ -20,25 +20,20 @@ Next.js 16 (App Router) + React 19, TypeScript (strict), Tailwind CSS v4 (via `@
 
 A single-table recipe CRUD app backed by a local SQLite file.
 
-**Database** — `lib/db.ts` exports `dbPromise`, a shared `sqlite`/`sqlite3` connection to `databases/recipes.sqlite` (committed to git; there are no migrations). Schema:
+**Database** — `lib/db.ts` exports `dbPromise`, a shared `sqlite`/`sqlite3` connection to `databases/recipes.sqlite` (committed to git, data included; there are no migrations). The schema is in `databases/schema.sql`; when you change the schema of the `.sqlite` file, update `schema.sql` to match, since a binary diff doesn't show it.
 
-```sql
-CREATE TABLE recipe (id INTEGER PRIMARY KEY, title TEXT NOT NULL,
-  ingredients TEXT NOT NULL, instructions TEXT NOT NULL, tags TEXT NOT NULL);
-```
-
-`ingredients`, `instructions` and `tags` are string arrays stored as JSON text: routes `JSON.stringify` on write and `JSON.parse` on read. Note `GET /api/recipe` (list) returns raw rows *without* parsing these columns, while `GET /api/recipe/[id]` parses them.
+`ingredients`, `instructions` and `tags` are string arrays stored as JSON text: routes `JSON.stringify` on write and `JSON.parse` on read. `favorite` is stored as `0`/`1` and converted to a boolean in API responses. Note `GET /api/recipe` (list) returns raw rows *without* parsing the JSON columns, while `GET /api/recipe/[id]` parses them.
 
 **API routes** (`app/api/recipe/`) — all data access goes through these:
 - `route.ts`: `GET` list, `POST` create
-- `[id]/route.ts`: `GET`, `PUT`, `DELETE`
+- `[id]/route.ts`: `GET`, `PUT` (full update, excluding `favorite`), `PATCH` (`{ favorite }` only), `DELETE`
 - `create/route.ts` is stale (uses old `name`/`description` columns) and unused; the create form posts to `/api/recipe`.
 
 Route handlers receive `params` as a `Promise` and must `await` it (Next 16 convention).
 
 **Pages** — Server components fetch from the API over HTTP using a hardcoded `http://localhost:3000` base URL (`components/RecipeList.tsx`, `app/recipes/[id]/page.tsx`) rather than querying the DB directly. Client components (`"use client"`) use relative `/api/...` URLs.
 - `/` (`app/page.tsx`) renders `RecipeList` — this is the actual list view; `app/recipes/page.tsx` is an unused alternative.
-- `/recipes/[id]` — detail view (`DisplayRecipe`) with edit link and `DeleteRecipe` client button.
-- `/recipes/create` and `/recipes/[id]/edit` — client-side forms built from `FormInput`, `TextArea`, `ReactiveButton`. Ingredients/instructions are entered one per line (split on `\n`), tags comma-separated. The two forms duplicate their logic; `components/RecipeForm.tsx` is an empty placeholder, presumably for extracting it.
+- `/recipes/[id]` — detail view with edit link and `DeleteRecipe` client button. `DisplayRecipe` (`components/Recipe.tsx`) is a client component that owns the favorite toggle: it sends `PATCH` and updates state only after the server confirms, with the button disabled while the request is pending.
+- `/recipes/create` and `/recipes/[id]/edit` — client-side forms built from `FormInput`, `TextArea`, `ReactiveButton`. Ingredients/instructions are entered one per line (split on `\n`), tags comma-separated. The create form also has a favorite checkbox. The two forms duplicate their logic.
 
-The `Recipe` type lives in `types/recipe.ts` (it omits `tags`; `components/RecipeList.tsx` also redeclares its own local copy).
+The shared `Recipe` type lives in `types/recipe.ts`.

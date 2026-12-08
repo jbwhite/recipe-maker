@@ -11,6 +11,7 @@ export default function CreateRecipePage() {
     const [ingredients, setIngredients] = useState("");
     const [instructions, setInstructions] = useState("");
     const [tags, setTags] = useState("");
+    const [favorite, setFavorite] = useState(false);
     const router = useRouter();
 
     const formIsValid =
@@ -32,6 +33,7 @@ export default function CreateRecipePage() {
                 ingredients: ingredients.split("\n"),
                 instructions: instructions.split("\n"),
                 tags: tags.split(",").map(tag => tag.trim()),
+                favorite,
             }),
         });
         router.push("/");
@@ -68,6 +70,15 @@ export default function CreateRecipePage() {
                 onChange={(e) => setTags(e.target.value)}
                 placeholder="Enter tags, separated by commas"
             />
+
+            <label className="mt-4 flex items-center gap-2">
+                <input
+                    type="checkbox"
+                    checked={favorite}
+                    onChange={(e) => setFavorite(e.target.checked)}
+                />
+                Favorite
+            </label>
 
             <ReactiveButton formIsValid={formIsValid} text="Create Recipe" />
 
