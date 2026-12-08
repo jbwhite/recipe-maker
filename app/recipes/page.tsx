@@ -17,7 +17,7 @@ export default async function RecipeListPage({params}: {params: Promise<{id: str
             <h1 className="text-3xl my-12">Recipe List</h1>
             {recipes.map(recipe => (
                 <DisplayRecipe 
-                    key={recipe.id} 
+                    key={`${recipe.id}-${recipe.favorite}`} 
                     id={recipe.id} 
                     title={recipe.title} 
                     ingredients={recipe.ingredients} 

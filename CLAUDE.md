@@ -22,11 +22,11 @@ A single-table recipe CRUD app backed by a local SQLite file.
 
 **Database** — `lib/db.ts` exports `dbPromise`, a shared `sqlite`/`sqlite3` connection to `databases/recipes.sqlite` (committed to git, data included; there are no migrations). The schema is in `databases/schema.sql`; when you change the schema of the `.sqlite` file, update `schema.sql` to match, since a binary diff doesn't show it.
 
-`ingredients`, `instructions` and `tags` are string arrays stored as JSON text: routes `JSON.stringify` on write and `JSON.parse` on read. `favorite` is stored as `0`/`1` and converted to a boolean in API responses. Note `GET /api/recipe` (list) returns raw rows *without* parsing the JSON columns, while `GET /api/recipe/[id]` parses them.
+`ingredients`, `instructions` and `tags` are string arrays stored as JSON text: routes `JSON.stringify` on write; on read, both `GET` routes convert rows with `toRecipe` (`lib/recipeRow.ts`), which parses the JSON columns. `favorite` is stored as `0`/`1` and returned as a boolean.
 
 **API routes** (`app/api/recipe/`) — all data access goes through these:
 - `route.ts`: `GET` list, `POST` create
-- `[id]/route.ts`: `GET`, `PUT` (full update, excluding `favorite`), `PATCH` (`{ favorite }` only), `DELETE`
+- `[id]/route.ts`: `GET` (404 if missing), `PUT` (full update, excluding `favorite`), `PATCH` (`{ favorite: boolean }` only; 400 on any other body, 404 if missing), `DELETE`
 - `create/route.ts` is stale (uses old `name`/`description` columns) and unused; the create form posts to `/api/recipe`.
 
 Route handlers receive `params` as a `Promise` and must `await` it (Next 16 convention).

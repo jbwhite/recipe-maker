@@ -15,6 +15,7 @@ export default function EditRecipe() {
     const [ingredients, setIngredients] = useState("");
     const [instructions, setInstructions] = useState("");
     const [tags, setTags] = useState("");
+    const [error, setError] = useState("");
 
     const formIsValid =
         title.trim() !== "" &&
@@ -38,8 +39,9 @@ export default function EditRecipe() {
 
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
+        setError("");
 
-        await fetch(`/api/recipe/${id}`, {
+        const response = await fetch(`/api/recipe/${id}`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json",
@@ -51,7 +53,10 @@ export default function EditRecipe() {
                 tags: tags.split(",").map(tag => tag.trim()),
             }),
         });
-
+        if (!response.ok) {
+            setError(`Could not save the recipe (error ${response.status}). Please try again.`);
+            return;
+        }
         router.push(`/recipes/${id}`);
     }
 
@@ -86,6 +91,8 @@ export default function EditRecipe() {
                 onChange={(e) => setTags(e.target.value)}
                 placeholder="Enter tags, separated by commas"
             />
+
+            {error && <p role="alert" className="mt-4 text-red-600">{error}</p>}
 
             <ReactiveButton formIsValid={formIsValid} text="Save Recipe" />
         </form>
