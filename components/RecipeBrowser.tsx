@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { Recipe } from "@/types/recipe";
+import { collectTags, filterRecipes } from "@/lib/recipeFilter";
 import RecipeCard from "./RecipeCard";
 import { buttonStyles } from "./button";
 
@@ -17,17 +18,8 @@ export default function RecipeBrowser({ recipes }: { recipes: Recipe[] }) {
     const [selectedTag, setSelectedTag] = useState<string | null>(null);
     const [favoritesOnly, setFavoritesOnly] = useState(false);
 
-    const allTags = useMemo(
-        () => [...new Set(recipes.flatMap(r => r.tags))].sort(),
-        [recipes]
-    );
-
-    const q = query.trim().toLowerCase();
-    const visible = recipes.filter(r =>
-        (!favoritesOnly || r.favorite) &&
-        (!selectedTag || r.tags.includes(selectedTag)) &&
-        (!q || [r.title, ...r.ingredients, ...r.tags].some(text => text.toLowerCase().includes(q)))
-    );
+    const allTags = useMemo(() => collectTags(recipes), [recipes]);
+    const visible = filterRecipes(recipes, { query, tag: selectedTag, favoritesOnly });
 
     if (recipes.length === 0) {
         return (

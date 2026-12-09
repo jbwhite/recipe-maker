@@ -16,8 +16,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `npm run build` — production build (also the main type check; there is no separate `tsc` script)
 - `npm run lint` — ESLint (flat config, `eslint-config-next`)
 - `npm run db:init` — create an empty `databases/recipes.sqlite` from `databases/schema.sql` (`scripts/db-init.mjs`); refuses if the file already exists. Run it once after cloning; the app fails with "no such table" without it. Pass a path to create a database elsewhere: `npm run db:init -- <path>`.
-
-There is no test framework set up.
+- `npm test` — run the Vitest suite once; `npm run test:watch` — watch mode. Run a single file with `npm test -- tests/lib/recipeFilter.test.ts`.
 
 ## Stack
 
@@ -48,4 +47,14 @@ Route handlers receive `params` as a `Promise` and must `await` it (Next 16 conv
 
 **Styling** — Tailwind only, light mode only: `zinc` grays, `blue-600` accent, white `rounded-lg` cards with `zinc-200` borders. Use `buttonStyles` (`components/button.ts`) for buttons and button-like links, and `Tag` for tag pills.
 
-The shared `Recipe` type lives in `types/recipe.ts`.
+The shared `Recipe` type lives in `types/recipe.ts`. Pure helpers live in `lib/`: `recipeFilter.ts` (list search/filtering) and `recipeInput.ts` (`toList`, form text parsing).
+
+## Testing
+
+Vitest (`vitest.config.mts`) with React Testing Library. Tests live in `tests/`, mirroring the source folders (`tests/lib`, `tests/api`, `tests/components`); shared sample data is in `tests/fixtures.ts`. Add or update tests alongside code changes.
+
+- **Never touch the app database.** `lib/db.ts` opens `DATABASE_PATH` when set; the Vitest config sets it to `":memory:"`, and `tests/setup.ts` aborts the run if it's anything else. Each test file gets its own in-memory database. Database-backed tests call `resetDatabase()` from `tests/helpers/db.ts` in `beforeEach` (applies `schema.sql`, empties the table) and can seed rows with `insertRecipe()`.
+- **API routes** are tested by calling the exported handlers directly with a `Request` and `{ params: Promise.resolve({ id }) }`.
+- **`connection()`** from `next/server` throws outside a real Next request, so `tests/setup.ts` mocks it as a no-op; the rest of `next/server` is real.
+- **Components** need `// @vitest-environment jsdom` as the file's first line (the default environment is node). Stub `fetch` with `vi.stubGlobal` and mock `next/navigation` with `vi.mock`.
+- **Async server components** (`RecipeList`, the pages) can't be unit-tested with Vitest; keep their logic in testable helpers.
