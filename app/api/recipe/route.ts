@@ -1,24 +1,14 @@
 import { NextResponse } from "next/server";
-import { dbPromise } from "@/lib/db";
-import { toRecipe, type RecipeRow } from "@/lib/recipeRow";
+import { db } from "@/lib/db";
+import { getRecipes } from "@/lib/recipes";
 
 export async function GET() {
-    const db = await dbPromise;
-
-    const recipes = await db.all<RecipeRow[]>(`
-    SELECT *
-    FROM recipe
-    ORDER BY id
-  `);
-
-    return NextResponse.json(recipes.map(toRecipe));
+    return NextResponse.json(await getRecipes());
 }
 
 export async function POST(request: Request) {
     const recipe = await request.json();
     console.log("Received recipe:", recipe);
-
-    const db = await dbPromise;
 
     const result = await db.run(`
       INSERT INTO recipe (title, ingredients, instructions, tags, favorite)
@@ -32,7 +22,7 @@ export async function POST(request: Request) {
     ]);
 
     return NextResponse.json({
-        id: recipe.id,
+        id: result.lastID,
         title: recipe.title,
         ingredients: recipe.ingredients,
         instructions: recipe.instructions,

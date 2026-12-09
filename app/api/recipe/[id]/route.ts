@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
-import { dbPromise } from "@/lib/db";
-import { toRecipe, type RecipeRow } from "@/lib/recipeRow";
-
+import { db } from "@/lib/db";
+import { getRecipe } from "@/lib/recipes";
 
 export async function GET(
   request: Request,
@@ -9,19 +8,13 @@ export async function GET(
 ) {
   const { id } = await params;
 
-  const db = await dbPromise;
-
-  const recipe = await db.get<RecipeRow>(`
-    SELECT *
-    FROM recipe
-    WHERE id = ?
-  `, [id]);
+  const recipe = await getRecipe(Number(id));
 
   if (!recipe) {
     return NextResponse.json({ error: "Recipe not found" }, { status: 404 });
   }
 
-  return NextResponse.json(toRecipe(recipe));
+  return NextResponse.json(recipe);
 }
 
 export async function DELETE(
@@ -29,8 +22,6 @@ export async function DELETE(
     { params }: { params: Promise<{ id: string }> }
 ) {
     const { id } = await params;
-
-    const db = await dbPromise;
 
     await db.run(
         "DELETE FROM recipe WHERE id = ?",
@@ -46,8 +37,6 @@ export async function PUT(
 ) {
     const { id } = await params;
     const recipe = await request.json();
-
-    const db = await dbPromise;
 
     await db.run(
         `
@@ -84,8 +73,6 @@ export async function PATCH(
             { status: 400 }
         );
     }
-
-    const db = await dbPromise;
 
     const result = await db.run(
         `
