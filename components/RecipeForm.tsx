@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import type { Recipe } from "@/types/recipe";
+import { toList } from "@/lib/recipeInput";
 import FormInput from "./FormInput";
 import TextArea from "./TextArea";
 import { buttonStyles } from "./button";
@@ -11,11 +12,6 @@ import { buttonStyles } from "./button";
 type RecipeFormProps =
     | { mode: "create" }
     | { mode: "edit"; initial: Recipe };
-
-// Splits text into trimmed, non-empty items.
-function toList(text: string, separator: string | RegExp): string[] {
-    return text.split(separator).map(item => item.trim()).filter(Boolean);
-}
 
 // Shared create/edit form. Create POSTs to /api/recipe; edit PUTs to /api/recipe/[id]
 // (PUT doesn't touch `favorite`, so the checkbox is create-only).
