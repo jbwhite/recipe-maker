@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - Never commit directly to `main`. For any change, create a feature branch from an up-to-date `main` (`git checkout main && git pull && git checkout -b <branch>`), commit there, push, and open a PR against `main`.
 - Squash the branch to a single commit before opening the PR. Fixes made after the PR is open (e.g. from review) go in as new commits on top; do not rewrite history once the PR exists.
-- Never merge a PR unless it has been approved on GitHub by `jbwhite`.
+- Never merge a PR unless `jbwhite` has given you explicit permission to merge that specific PR in the conversation. (A GitHub approval isn't possible: Claude uses `jbwhite`'s credentials, so GitHub treats them as the PR author.)
 
 ## Commands
 
