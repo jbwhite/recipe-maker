@@ -15,6 +15,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `npm run dev` — dev server at http://localhost:3000
 - `npm run build` — production build (also the main type check; there is no separate `tsc` script)
 - `npm run lint` — ESLint (flat config, `eslint-config-next`)
+- `npm run db:init` — create an empty `databases/recipes.sqlite` from `databases/schema.sql` (`scripts/db-init.mjs`); refuses if the file already exists. Run it once after cloning; the app fails with "no such table" without it. Pass a path to create a database elsewhere: `npm run db:init -- <path>`.
 
 There is no test framework set up.
 
@@ -26,7 +27,7 @@ Next.js 16 (App Router) + React 19, TypeScript (strict), Tailwind CSS v4 (via `@
 
 A single-table recipe CRUD app backed by a local SQLite file.
 
-**Database** — `lib/db.ts` exports `db`, the shared `sqlite`/`sqlite3` connection to `databases/recipes.sqlite`, opened once at module load with a top-level `await` (use it directly; don't await it) (committed to git, data included; there are no migrations). The schema is in `databases/schema.sql`; when you change the schema of the `.sqlite` file, update `schema.sql` to match, since a binary diff doesn't show it.
+**Database** — `lib/db.ts` exports `db`, the shared `sqlite`/`sqlite3` connection to `databases/recipes.sqlite`, opened once at module load with a top-level `await` (use it directly; don't await it). The `.sqlite` file is gitignored: each checkout has its own local data, created by `npm run db:init`. `databases/schema.sql` is the committed source of truth for the schema; there are no migrations, so when you change the schema, update `schema.sql` and apply the same change to your local database by hand.
 
 `ingredients`, `instructions` and `tags` are string arrays stored as JSON text: routes `JSON.stringify` on write; on read, rows are converted with `toRecipe` (`lib/recipeRow.ts`), which parses the JSON columns. `favorite` is stored as `0`/`1` and returned as a boolean.
 
