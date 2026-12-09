@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Link from "next/link";
+import { buttonStyles } from "@/components/button";
 
 const geistSans = Geist({
     variable: "--font-geist-sans",
@@ -29,18 +30,19 @@ export default function RootLayout({
             className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
         >
             <body className="min-h-full flex flex-col">
-                <div className="flex flex-1 flex-col bg-zinc-50">
-                    <main className="flex w-full flex-1 flex-col px-16 py-8 bg-white items-start">
-                        {children}
-                    </main>
-                    <footer className="flex w-full flex-col items-center text-center my-4">
-                        <div>
-                            <Link href="/">
-                                Home
-                            </Link>
-                        </div>
-                    </footer>
-                </div>
+                <header className="border-b border-zinc-200 bg-white">
+                    <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+                        <Link href="/" className="text-base font-semibold tracking-tight text-zinc-900">
+                            Recipe Maker 5000
+                        </Link>
+                        <Link href="/recipes/create" className={buttonStyles.primary}>
+                            + New recipe
+                        </Link>
+                    </div>
+                </header>
+                <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6">
+                    {children}
+                </main>
             </body>
         </html>
     );
