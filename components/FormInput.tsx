@@ -1,17 +1,28 @@
+import { useId } from "react";
+
 type FormInputProps = {
     label: string;
     value: string;
-    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
     placeholder?: string;
+    hint?: string;
 };
 
+export const fieldStyles =
+    "mt-1.5 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm placeholder:text-zinc-400 " +
+    "focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20";
+
 export default function FormInput(props: FormInputProps) {
+    const id = useId();
     return (
-        <div className="mt-4">
-            <label>{props.label}</label>
-            <input className=" w-full rounded-md border px-3 py-2 focus:outline-none focus:ring"
+        <div>
+            <label htmlFor={id} className="text-sm font-medium text-zinc-800">{props.label}</label>
+            {props.hint && <span className="ml-2 text-xs text-zinc-500">{props.hint}</span>}
+            <input
+                id={id}
+                className={fieldStyles}
                 value={props.value}
-                onChange={(e) => props.onChange(e)}
+                onChange={props.onChange}
                 placeholder={props.placeholder || ""}
             />
         </div>

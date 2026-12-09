@@ -1,42 +1,33 @@
+import { notFound } from "next/navigation";
+import Link from "next/link";
 import { DisplayRecipe } from "@/components/Recipe";
 import DeleteRecipe from "@/components/DeleteRecipe";
-import Link from "next/link";
+import { buttonStyles } from "@/components/button";
 import { getRecipe } from "@/lib/recipes";
 
 export default async function RecipePage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
 
     const recipe = await getRecipe(Number(id));
-    if (!recipe) {
-        return <div>Recipe not found</div>;
-    }
+    if (!recipe) notFound();
+
     return (
         <div>
-            <DisplayRecipe 
+            <Link href="/" className="mb-4 inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-900">
+                ← All recipes
+            </Link>
+            <DisplayRecipe
                 key={`${recipe.id}-${recipe.favorite}`}
-                id={recipe.id} 
-                title={recipe.title} 
-                ingredients={recipe.ingredients} 
-                instructions={recipe.instructions} 
-                tags={recipe.tags} 
-                favorite={recipe.favorite}
+                {...recipe}
+                actions={
+                    <>
+                        <Link href={`/recipes/${recipe.id}/edit`} className={buttonStyles.secondary}>
+                            Edit
+                        </Link>
+                        <DeleteRecipe id={recipe.id} />
+                    </>
+                }
             />
-            <div className="mt-36 gap-2 flex flex-col">
-                <Link href={`/recipes/${recipe.id}/edit`} 
-                className="
-                text-center 
-                inline-block 
-                rounded-md 
-                min-w-40 
-                bg-green-800 
-                px-4 
-                py-2 
-                text-white 
-                hover:bg-green-600">
-                        Edit Recipe
-                </Link>
-                <DeleteRecipe id={recipe.id} />
-            </div>
         </div>
     )
 }

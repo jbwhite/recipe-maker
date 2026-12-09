@@ -40,8 +40,12 @@ A single-table recipe CRUD app backed by a local SQLite file.
 Route handlers receive `params` as a `Promise` and must `await` it (Next 16 convention).
 
 **Pages** — Server components read data by calling `lib/recipes.ts` directly; they must not `fetch` the app's own API routes (that needs a running server, which breaks `next build`). Client components (`"use client"`) use relative `/api/...` URLs.
-- `/` (`app/page.tsx`) renders `RecipeList`, the list view.
-- `/recipes/[id]` — detail view with edit link and `DeleteRecipe` client button. `DisplayRecipe` (`components/Recipe.tsx`) is a client component that owns the favorite toggle: it sends `PATCH` and updates state only after the server confirms, with the button disabled while the request is pending.
-- `/recipes/create` and `/recipes/[id]/edit` — client-side forms built from `FormInput`, `TextArea`, `ReactiveButton`. Ingredients/instructions are entered one per line (split on `\n`), tags comma-separated. The create form also has a favorite checkbox. The two forms duplicate their logic.
+- `app/layout.tsx` — top header (app name, "New recipe" button) and a centered `max-w-4xl` content column.
+- `/` (`app/page.tsx`) renders `RecipeList` (server; loads all recipes), which passes them to `RecipeBrowser` (client). `RecipeBrowser` does search (title, ingredients, tags), tag-chip filtering and a favorites-only toggle in memory, and renders a grid of `RecipeCard`s.
+- `/recipes/[id]` — detail view. `DisplayRecipe` (`components/Recipe.tsx`) is a client component that owns the favorite toggle (`FavoriteButton`): it sends `PATCH` and updates state only after the server confirms, with the button disabled while the request is pending. The page passes the Edit link and `DeleteRecipe` button in through its `actions` prop.
+- `/recipes/create` and `/recipes/[id]/edit` — thin pages around the shared client `RecipeForm` (`mode: "create"` or `"edit"` with `initial`). The edit page is a server component that loads the recipe with `getRecipe`. Ingredients/instructions are entered one per line, tags comma-separated; items are trimmed and empty ones dropped. The favorite checkbox is create-only (`PUT` doesn't touch `favorite`).
+- Missing recipes call `notFound()`, which renders `app/not-found.tsx`.
+
+**Styling** — Tailwind only, light mode only: `zinc` grays, `blue-600` accent, white `rounded-lg` cards with `zinc-200` borders. Use `buttonStyles` (`components/button.ts`) for buttons and button-like links, and `Tag` for tag pills.
 
 The shared `Recipe` type lives in `types/recipe.ts`.
