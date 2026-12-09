@@ -1,4 +1,4 @@
--- Schema for databases/recipes.sqlite. Recreate with: sqlite3 databases/recipes.sqlite < databases/schema.sql
+-- Schema for databases/recipes.sqlite (gitignored). Create an empty database with: npm run db:init
 CREATE TABLE recipe (
     id INTEGER PRIMARY KEY,
     title TEXT NOT NULL,
