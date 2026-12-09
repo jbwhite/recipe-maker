@@ -8,6 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - Never commit directly to `main`. For any change, create a feature branch from an up-to-date `main` (`git checkout main && git pull && git checkout -b <branch>`), commit there, push, and open a PR against `main`.
 - Squash the branch to a single commit before opening the PR. Fixes made after the PR is open (e.g. from review) go in as new commits on top; do not rewrite history once the PR exists.
+- Every PR that changes behavior includes new or updated unit tests covering that change (new features, bug fixes — add a test that fails without the fix — and changed behavior; update tests that the change makes outdated). Changes with no testable behavior (docs, config, pure styling) need no tests, but say so in the PR description. Before opening the PR, and before pushing later commits, `npm test`, `npm run lint` and `npm run build` must all pass; list what tests were added or changed in the PR description. See the Testing section for conventions.
 - Never merge a PR unless `jbwhite` has given you explicit permission to merge that specific PR in the conversation. (A GitHub approval isn't possible: Claude uses `jbwhite`'s credentials, so GitHub treats them as the PR author.)
 
 ## Commands
@@ -51,7 +52,7 @@ The shared `Recipe` type lives in `types/recipe.ts`. Pure helpers live in `lib/`
 
 ## Testing
 
-Vitest (`vitest.config.mts`) with React Testing Library. Tests live in `tests/`, mirroring the source folders (`tests/lib`, `tests/api`, `tests/components`); shared sample data is in `tests/fixtures.ts`. Add or update tests alongside code changes.
+Vitest (`vitest.config.mts`) with React Testing Library. Tests live in `tests/`, mirroring the source folders (`tests/lib`, `tests/api`, `tests/components`); shared sample data is in `tests/fixtures.ts`. Tests are required with behavior changes (see Workflow rules).
 
 - **Never touch the app database.** `lib/db.ts` opens `DATABASE_PATH` when set; the Vitest config sets it to `":memory:"`, and `tests/setup.ts` aborts the run if it's anything else. Each test file gets its own in-memory database. Database-backed tests call `resetDatabase()` from `tests/helpers/db.ts` in `beforeEach` (applies `schema.sql`, empties the table) and can seed rows with `insertRecipe()`.
 - **API routes** are tested by calling the exported handlers directly with a `Request` and `{ params: Promise.resolve({ id }) }`.
