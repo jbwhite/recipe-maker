@@ -1,18 +1,12 @@
-import { DisplayRecipe, RecipeProps } from "@/components/Recipe";
+import { DisplayRecipe } from "@/components/Recipe";
 import DeleteRecipe from "@/components/DeleteRecipe";
 import Link from "next/link";
-
-async function getRecipeById(id: number): Promise<RecipeProps | null> {
-    const res = await fetch(`http://localhost:3000/api/recipe/${id}`)
-    if (res.status === 404) return null;
-    if (!res.ok) throw new Error(`Failed to load recipe ${id}: ${res.status}`);
-    return res.json()
-}
+import { getRecipe } from "@/lib/recipes";
 
 export default async function RecipePage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
 
-    const recipe = await getRecipeById(Number(id));
+    const recipe = await getRecipe(Number(id));
     if (!recipe) {
         return <div>Recipe not found</div>;
     }
