@@ -4,6 +4,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 @AGENTS.md
 
+## Workflow rules
+
+- Never commit directly to `main`. For any change, create a feature branch from an up-to-date `main` (`git checkout main && git pull && git checkout -b <branch>`), commit there, push, and open a PR against `main`.
+- Squash the branch to a single commit before opening the PR. Fixes made after the PR is open (e.g. from review) go in as new commits on top; do not rewrite history once the PR exists.
+- Never merge a PR unless it has been approved on GitHub by `jbwhite`.
+
 ## Commands
 
 - `npm run dev` — dev server at http://localhost:3000
