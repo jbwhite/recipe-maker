@@ -8,14 +8,11 @@ const replace = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }) }));
 
 const fetchMock = vi.fn();
-let alertMock: ReturnType<typeof vi.fn>;
 beforeEach(() => {
     replace.mockReset();
     fetchMock.mockReset();
-    alertMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
     vi.stubGlobal("confirm", vi.fn(() => true));
-    vi.stubGlobal("alert", alertMock);
 });
 afterEach(() => {
     vi.unstubAllGlobals();
@@ -34,14 +31,14 @@ describe("DeleteRecipe", () => {
 
         expect(fetchMock).toHaveBeenCalledWith("/api/recipe/7", { method: "DELETE" });
         expect(replace).toHaveBeenCalledWith("/");
-        expect(alertMock).not.toHaveBeenCalled();
+        expect(screen.queryByRole("alert")).toBeNull();
     });
 
     it("shows an error and stays put when the server refuses", async () => {
         fetchMock.mockResolvedValue(new Response("{}", { status: 404 }));
         await clickDelete();
 
-        expect(alertMock).toHaveBeenCalledWith(expect.stringContaining("error 404"));
+        expect(screen.getByRole("alert")).toHaveTextContent("Couldn't delete the recipe (error 404)");
         expect(replace).not.toHaveBeenCalled();
     });
 
@@ -49,8 +46,23 @@ describe("DeleteRecipe", () => {
         fetchMock.mockRejectedValue(new TypeError("network"));
         await clickDelete();
 
-        expect(alertMock).toHaveBeenCalledWith(expect.stringContaining("Couldn't reach the server"));
+        expect(screen.getByRole("alert")).toHaveTextContent("Couldn't reach the server");
         expect(replace).not.toHaveBeenCalled();
+    });
+
+    it("clears the error when a retry succeeds", async () => {
+        fetchMock.mockResolvedValueOnce(new Response("{}", { status: 500 }));
+        fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+        const user = userEvent.setup();
+        render(<DeleteRecipe id={7} />);
+        const button = screen.getByRole("button", { name: "Delete" });
+
+        await user.click(button);
+        expect(screen.getByRole("alert")).toBeInTheDocument();
+
+        await user.click(button);
+        expect(screen.queryByRole("alert")).toBeNull();
+        expect(replace).toHaveBeenCalledWith("/");
     });
 
     it("does nothing when the user cancels", async () => {
