@@ -18,7 +18,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `npm run lint` — ESLint (flat config, `eslint-config-next`)
 - `npm run db:init` — create an empty `databases/recipes.sqlite` from `databases/schema.sql` (`scripts/db-init.mjs`); refuses if the file already exists. Run it once after cloning; the app fails with "no such table" without it. Pass a path to create a database elsewhere: `npm run db:init -- <path>`.
 - `npm test` — run the Vitest suite once; `npm run test:watch` — watch mode. Run a single file with `npm test -- tests/lib/recipeFilter.test.ts`.
-- CI (`.github/workflows/ci.yml`) runs `npm ci`, lint, test and build on every pull request and push to `main`, on the exact Node version in `.nvmrc` (keep it in step with local development; a different version brings a different npm, which can disagree about `package-lock.json`).
+- CI (`.github/workflows/ci.yml`) runs `npm ci`, lint, test and build on every pull request and push to `main`, on the newest release of the Node major version in `.nvmrc` (`check-latest: true`). The version floats on purpose so that a Node update that breaks something shows up right away; the user then decides whether to fix it or pin an older version. Keep local Node current too (`nvm install`), since a newer Node brings a newer npm that can disagree about `package-lock.json`.
 
 ## Stack
 

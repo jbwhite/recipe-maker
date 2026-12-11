@@ -21,6 +21,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
+          # Always fetch the newest release of that major version, not the runner's cached one.
+          check-latest: true
           cache: npm
 
       - run: npm ci
