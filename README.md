@@ -1,5 +1,7 @@
 # Recipe Maker
 
+[![CI](https://github.com/jbwhite/recipe-maker/actions/workflows/ci.yml/badge.svg)](https://github.com/jbwhite/recipe-maker/actions/workflows/ci.yml)
+
 A lightweight app for creating and storing recipes. This application uses Next.js, React, Tailwind, and SQLite and will need local filesystem access to persist the SQLite database.
 
 ## Getting Started
