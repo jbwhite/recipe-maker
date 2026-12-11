@@ -24,5 +24,16 @@ npm test
 
 ## Development Notes
 
-This app began as an experiment to get more familiar with Next.js and Tailwind. The initial setup was coded manually. Further development has been done largely with Claude Code. A Claude workflow has been defined in [CLAUDE.md](CLAUDE.md) outlining requirements for making all changes on feature branches, including appropriate unit tests, opening PRs, and waiting for approval before merging.
+This app began as an experiment to get more familiar with Next.js and Tailwind. The initial setup was coded manually.
 
+Further development has been done largely with Claude Code. The repository includes a [CLAUDE.md](CLAUDE.md) file defining project requirements and guardrails for Claude.
+
+This needs additional development before it could be deployed publicly, but it can be run locally or restricted to a local network of trusted users.
+
+## Screenshots
+
+![Recipe List](screenshots/recipe_list.png)
+
+![Recipe Detail](screenshots/recipe.png)
+
+![Create Recipe](screenshots/recipe_create.png)
