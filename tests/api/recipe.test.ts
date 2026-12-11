@@ -21,6 +21,8 @@ function jsonRequest(url: string, method: string, body: unknown) {
     });
 }
 
+const validBody = { title: "Pancakes", ingredients: ["flour"], instructions: ["mix"], tags: [] };
+
 // Route handlers receive params as a Promise (Next 16).
 const params = (id: number | string) => ({ params: Promise.resolve({ id: String(id) }) });
 
@@ -57,6 +59,34 @@ describe("POST /api/recipe", () => {
             favorite: 1,
         });
     });
+
+    it("defaults missing tags to [] and favorite to false", async () => {
+        const res = await createRecipe(jsonRequest(base, "POST", {
+            title: "Toast",
+            ingredients: ["bread"],
+            instructions: ["toast"],
+        }));
+        const created = await res.json();
+
+        expect(res.status).toBe(200);
+        expect(created).toMatchObject({ tags: [], favorite: false });
+        const row = await db.get("SELECT tags, favorite FROM recipe WHERE id = ?", [created.id]);
+        expect(row).toEqual({ tags: "[]", favorite: 0 });
+    });
+
+    it.each([
+        ["invalid JSON", "{not json"],
+        ["an empty title", { ...validBody, title: " " }],
+        ["empty ingredients", { ...validBody, ingredients: [] }],
+        ["a blank instruction", { ...validBody, instructions: ["mix", ""] }],
+        ["non-string tags", { ...validBody, tags: [1] }],
+        ["a non-boolean favorite", { ...validBody, favorite: "yes" }],
+    ])("returns 400 for %s and inserts nothing", async (_label, body) => {
+        const res = await createRecipe(jsonRequest(base, "POST", body));
+        expect(res.status).toBe(400);
+        expect(typeof (await res.json()).error).toBe("string");
+        expect(await db.all("SELECT id FROM recipe")).toEqual([]);
+    });
 });
 
 describe("GET /api/recipe/[id]", () => {
@@ -70,6 +100,11 @@ describe("GET /api/recipe/[id]", () => {
     it("returns 404 when missing", async () => {
         const res = await getRecipeById(new Request(`${base}/999`), params(999));
         expect(res.status).toBe(404);
+    });
+
+    it.each(["abc", "0", "-1", "1.5"])("returns 400 for id %j", async (id) => {
+        const res = await getRecipeById(new Request(`${base}/${id}`), params(id));
+        expect(res.status).toBe(400);
     });
 });
 
@@ -88,6 +123,28 @@ describe("PUT /api/recipe/[id]", () => {
         expect(await res.json()).toEqual({ id });
         const updated = await (await getRecipeById(new Request(`${base}/${id}`), params(id))).json();
         expect(updated).toEqual({ id, title: "New", ingredients: ["a"], instructions: ["b"], tags: ["c"], favorite: true });
+    });
+
+    it.each([
+        ["invalid JSON", "{not json"],
+        ["a missing title", { ...validBody, title: undefined }],
+        ["non-array instructions", { ...validBody, instructions: "mix" }],
+    ])("returns 400 for %s and leaves the recipe unchanged", async (_label, body) => {
+        const id = await insertRecipe({ title: "Old" });
+        const res = await updateRecipe(jsonRequest(`${base}/${id}`, "PUT", body), params(id));
+        expect(res.status).toBe(400);
+        expect((await db.get("SELECT title FROM recipe WHERE id = ?", [id])).title).toBe("Old");
+    });
+
+    it("returns 400 for a non-numeric id", async () => {
+        const res = await updateRecipe(jsonRequest(`${base}/abc`, "PUT", validBody), params("abc"));
+        expect(res.status).toBe(400);
+    });
+
+    it("returns 404 when missing", async () => {
+        const res = await updateRecipe(jsonRequest(`${base}/999`, "PUT", validBody), params(999));
+        expect(res.status).toBe(404);
+        expect(await db.all("SELECT id FROM recipe")).toEqual([]);
     });
 });
 
@@ -113,6 +170,11 @@ describe("PATCH /api/recipe/[id]", () => {
         const res = await patchRecipe(jsonRequest(`${base}/999`, "PATCH", { favorite: true }), params(999));
         expect(res.status).toBe(404);
     });
+
+    it("returns 400 for a non-positive id", async () => {
+        const res = await patchRecipe(jsonRequest(`${base}/0`, "PATCH", { favorite: true }), params(0));
+        expect(res.status).toBe(400);
+    });
 });
 
 describe("DELETE /api/recipe/[id]", () => {
@@ -121,5 +183,17 @@ describe("DELETE /api/recipe/[id]", () => {
         const res = await deleteRecipe(new Request(`${base}/${id}`, { method: "DELETE" }), params(id));
         expect(res.status).toBe(204);
         expect(await db.get("SELECT id FROM recipe WHERE id = ?", [id])).toBeUndefined();
+    });
+
+    it("returns 404 when missing", async () => {
+        const res = await deleteRecipe(new Request(`${base}/999`, { method: "DELETE" }), params(999));
+        expect(res.status).toBe(404);
+    });
+
+    it("returns 400 for a non-numeric id", async () => {
+        const id = await insertRecipe();
+        const res = await deleteRecipe(new Request(`${base}/x`, { method: "DELETE" }), params("x"));
+        expect(res.status).toBe(400);
+        expect(await db.get("SELECT id FROM recipe WHERE id = ?", [id])).toBeDefined();
     });
 });

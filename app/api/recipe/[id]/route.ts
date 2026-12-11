@@ -1,44 +1,59 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getRecipe } from "@/lib/recipes";
+import { parseId, validateRecipeInput } from "@/lib/recipeValidation";
 
-export async function GET(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  const { id } = await params;
+type Context = { params: Promise<{ id: string }> };
 
-  const recipe = await getRecipe(Number(id));
+const invalidId = () =>
+    NextResponse.json({ error: "id must be a positive integer" }, { status: 400 });
+const notFound = () =>
+    NextResponse.json({ error: "Recipe not found" }, { status: 404 });
 
-  if (!recipe) {
-    return NextResponse.json({ error: "Recipe not found" }, { status: 404 });
-  }
-
-  return NextResponse.json(recipe);
+// Parses the request body as JSON; returns `undefined` if it is malformed.
+async function readJson(request: Request): Promise<unknown> {
+    try {
+        return await request.json();
+    } catch {
+        return undefined;
+    }
 }
 
-export async function DELETE(
-    request: Request,
-    { params }: { params: Promise<{ id: string }> }
-) {
-    const { id } = await params;
+export async function GET(request: Request, { params }: Context) {
+    const id = parseId((await params).id);
+    if (id === null) return invalidId();
 
-    await db.run(
-        "DELETE FROM recipe WHERE id = ?",
-        [id]
-    );
+    const recipe = await getRecipe(id);
+    if (!recipe) return notFound();
+
+    return NextResponse.json(recipe);
+}
+
+export async function DELETE(request: Request, { params }: Context) {
+    const id = parseId((await params).id);
+    if (id === null) return invalidId();
+
+    const result = await db.run("DELETE FROM recipe WHERE id = ?", [id]);
+    if (result.changes === 0) return notFound();
 
     return new Response(null, { status: 204 });
 }
 
-export async function PUT(
-    request: Request,
-    { params }: { params: Promise<{ id: string }> }
-) {
-    const { id } = await params;
-    const recipe = await request.json();
+export async function PUT(request: Request, { params }: Context) {
+    const id = parseId((await params).id);
+    if (id === null) return invalidId();
 
-    await db.run(
+    const body = await readJson(request);
+    if (body === undefined) {
+        return NextResponse.json({ error: "Body must be valid JSON" }, { status: 400 });
+    }
+    const validation = validateRecipeInput(body);
+    if (!validation.ok) {
+        return NextResponse.json({ error: validation.error }, { status: 400 });
+    }
+    const recipe = validation.value;
+
+    const result = await db.run(
         `
         UPDATE recipe
         SET
@@ -56,16 +71,16 @@ export async function PUT(
             id,
         ]
     );
+    if (result.changes === 0) return notFound();
 
-    return NextResponse.json({ id: Number(id) });
+    return NextResponse.json({ id });
 }
 
-export async function PATCH(
-    request: Request,
-    { params }: { params: Promise<{ id: string }> }
-) {
-    const { id } = await params;
-    const body = await request.json().catch(() => null);
+export async function PATCH(request: Request, { params }: Context) {
+    const id = parseId((await params).id);
+    if (id === null) return invalidId();
+
+    const body = (await readJson(request)) as { favorite?: unknown } | null | undefined;
     const favorite = body?.favorite;
     if (typeof favorite !== "boolean") {
         return NextResponse.json(
@@ -75,21 +90,10 @@ export async function PATCH(
     }
 
     const result = await db.run(
-        `
-        UPDATE recipe
-        SET
-            favorite = ?
-        WHERE id = ?
-        `,
-        [
-            favorite ? 1 : 0,
-            id,
-        ]
+        "UPDATE recipe SET favorite = ? WHERE id = ?",
+        [favorite ? 1 : 0, id]
     );
+    if (result.changes === 0) return notFound();
 
-    if (result.changes === 0) {
-        return NextResponse.json({ error: "Recipe not found" }, { status: 404 });
-    }
-
-    return NextResponse.json({ id: Number(id) });
+    return NextResponse.json({ id });
 }

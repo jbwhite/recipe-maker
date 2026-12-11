@@ -11,9 +11,18 @@ export default function DeleteRecipe({ id }: { id: number }) {
       return;
     }
 
-    await fetch(`/api/recipe/${id}`, {
-      method: "DELETE",
-    });
+    try {
+      const response = await fetch(`/api/recipe/${id}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) {
+        alert(`Couldn't delete the recipe (error ${response.status}). Try again.`);
+        return;
+      }
+    } catch {
+      alert("Couldn't reach the server. Try again.");
+      return;
+    }
 
     router.replace("/");
   }
