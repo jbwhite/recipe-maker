@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-    title: "Recipe Maker 5000",
+    title: "Recipe Maker",
     description: "Let's make some recipes.",
 };
 
