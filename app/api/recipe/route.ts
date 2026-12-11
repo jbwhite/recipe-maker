@@ -33,5 +33,5 @@ export async function POST(request: Request) {
         favorite ? 1 : 0,
     ]);
 
-    return NextResponse.json({ id: inserted.lastID, ...recipe, favorite });
+    return NextResponse.json({ id: inserted.lastID, ...recipe, favorite }, { status: 201 });
 }

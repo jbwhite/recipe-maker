@@ -47,7 +47,7 @@ describe("POST /api/recipe", () => {
         }));
         const created = await res.json();
 
-        expect(res.status).toBe(200);
+        expect(res.status).toBe(201);
         expect(typeof created.id).toBe("number");
 
         const row = await db.get("SELECT * FROM recipe WHERE id = ?", [created.id]);
@@ -68,7 +68,7 @@ describe("POST /api/recipe", () => {
         }));
         const created = await res.json();
 
-        expect(res.status).toBe(200);
+        expect(res.status).toBe(201);
         expect(created).toMatchObject({ tags: [], favorite: false });
         const row = await db.get("SELECT tags, favorite FROM recipe WHERE id = ?", [created.id]);
         expect(row).toEqual({ tags: "[]", favorite: 0 });
