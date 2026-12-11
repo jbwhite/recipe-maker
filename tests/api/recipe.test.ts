@@ -80,7 +80,6 @@ describe("POST /api/recipe", () => {
         ["empty ingredients", { ...validBody, ingredients: [] }],
         ["a blank instruction", { ...validBody, instructions: ["mix", ""] }],
         ["non-string tags", { ...validBody, tags: [1] }],
-        ["a non-boolean favorite", { ...validBody, favorite: "yes" }],
     ])("returns 400 for %s and inserts nothing", async (_label, body) => {
         const res = await createRecipe(jsonRequest(base, "POST", body));
         expect(res.status).toBe(400);

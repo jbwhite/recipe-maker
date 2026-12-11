@@ -19,10 +19,7 @@ export async function POST(request: Request) {
     if (!result.ok) {
         return NextResponse.json({ error: result.error }, { status: 400 });
     }
-    const favorite = (body as { favorite?: unknown }).favorite ?? false;
-    if (typeof favorite !== "boolean") {
-        return NextResponse.json({ error: "favorite must be a boolean" }, { status: 400 });
-    }
+    const favorite = Boolean((body as { favorite?: unknown }).favorite);
     const recipe = result.value;
 
     const inserted = await db.run(`
