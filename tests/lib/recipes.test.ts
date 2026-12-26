@@ -9,12 +9,24 @@ describe("getRecipes", () => {
         expect(await getRecipes()).toEqual([]);
     });
 
-    it("returns parsed recipes ordered by id", async () => {
-        const a = await insertRecipe({ title: "A", tags: ["x"], favorite: true });
-        const b = await insertRecipe({ title: "B" });
-        const recipes = await getRecipes();
-        expect(recipes.map(r => r.id)).toEqual([a, b]);
-        expect(recipes[0]).toMatchObject({ title: "A", tags: ["x"], favorite: true });
+    it("returns parsed recipes", async () => {
+        const id = await insertRecipe({ title: "A", tags: ["x"], favorite: true });
+        expect(await getRecipes()).toMatchObject([{ id, title: "A", tags: ["x"], favorite: true }]);
+    });
+
+    it("alphabetizes by title, ignoring case and accents", async () => {
+        for (const title of ["Ziti", "burritos", "Éclairs", "Apple Pie", "Chili", "Fish Soup"]) {
+            await insertRecipe({ title });
+        }
+        const titles = (await getRecipes()).map(r => r.title);
+        expect(titles).toEqual(["Apple Pie", "burritos", "Chili", "Éclairs", "Fish Soup", "Ziti"]);
+    });
+
+    it("keeps recipes with the same title in id order", async () => {
+        const first = await insertRecipe({ title: "Marinara Sauce" });
+        await insertRecipe({ title: "Barley Soup" });
+        const second = await insertRecipe({ title: "Marinara Sauce" });
+        expect((await getRecipes()).slice(1).map(r => r.id)).toEqual([first, second]);
     });
 });
 
