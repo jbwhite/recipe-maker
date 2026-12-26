@@ -32,7 +32,7 @@ A single-table recipe CRUD app backed by a local SQLite file.
 
 `ingredients`, `instructions` and `tags` are string arrays stored as JSON text: routes `JSON.stringify` on write; on read, rows are converted with `toRecipe` (`lib/recipeRow.ts`), which parses the JSON columns. `favorite` is stored as `0`/`1` and returned as a boolean.
 
-**Reads** — `lib/recipes.ts` has the shared read queries, `getRecipes()` and `getRecipe(id)` (returns `null` if missing), which return `Recipe` objects. Both server components and the `GET` routes call them. Each calls `await connection()` (from `next/server`) first so that pages using them render per request instead of being prerendered at build time; keep that call in any new read function a page uses, or the page will be built as a stale static snapshot.
+**Reads** — `lib/recipes.ts` has the shared read queries, `getRecipes()` (alphabetized by title) and `getRecipe(id)` (returns `null` if missing), which return `Recipe` objects. Both server components and the `GET` routes call them. Each calls `await connection()` (from `next/server`) first so that pages using them render per request instead of being prerendered at build time; keep that call in any new read function a page uses, or the page will be built as a stale static snapshot.
 
 **API routes** (`app/api/recipe/`) — used by client components; writes live here:
 - `route.ts`: `GET` list, `POST` create
