@@ -47,6 +47,8 @@ Route handlers receive `params` as a `Promise` and must `await` it (Next 16 conv
 - `/recipes/create` and `/recipes/[id]/edit` — thin pages around the shared client `RecipeForm` (`mode: "create"` or `"edit"` with `initial`). The edit page is a server component that loads the recipe with `getRecipe`. Ingredients/instructions are entered one per line, tags comma-separated; items are trimmed and empty ones dropped. The favorite checkbox is create-only (`PUT` doesn't touch `favorite`).
 - Missing recipes call `notFound()`, which renders `app/not-found.tsx`.
 
+**Printing** — `/recipes/[id]/print` is a print preview (`PrintRecipe`, client) with a 2 column / 1 column toggle. It measures the recipe in both layouts and picks the largest font size that needs the fewest pages; the default is 2 columns if that fits on one page, otherwise 1. The rules are in `lib/printLayout.ts`, whose page size must match the `@page` margin in `globals.css`. Spacing inside the printed sheet is in `em` so it scales with the font size; UI around it is `print:hidden`.
+
 **Styling** — Tailwind only, light mode only: `zinc` grays, `blue-600` accent, white `rounded-lg` cards with `zinc-200` borders. Use `buttonStyles` (`components/button.ts`) for buttons and button-like links, and `Tag` for tag pills.
 
 The shared `Recipe` type lives in `types/recipe.ts`. Pure helpers live in `lib/`: `recipeFilter.ts` (list search/filtering) and `recipeInput.ts` (`toList`, form text parsing).

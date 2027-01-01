@@ -21,6 +21,9 @@ export default async function RecipePage({ params }: { params: Promise<{ id: str
                 {...recipe}
                 actions={
                     <>
+                        <Link href={`/recipes/${recipe.id}/print`} className={buttonStyles.secondary}>
+                            Print
+                        </Link>
                         <Link href={`/recipes/${recipe.id}/edit`} className={buttonStyles.secondary}>
                             Edit
                         </Link>

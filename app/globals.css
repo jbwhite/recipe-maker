@@ -8,3 +8,8 @@
 body {
   @apply bg-zinc-50 font-sans text-zinc-900;
 }
+
+/* Matches the printable area in lib/printLayout.ts. */
+@page {
+  margin: 0.5in;
+}
