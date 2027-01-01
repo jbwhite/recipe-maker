@@ -10,3 +10,6 @@ export const db = await open({
   filename: process.env.DATABASE_PATH ?? path.join(process.cwd(), "databases", "recipes.sqlite"),
   driver: sqlite3.Database,
 });
+
+// SQLite ignores REFERENCES clauses unless each connection turns them on.
+await db.run("PRAGMA foreign_keys = ON");

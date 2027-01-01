@@ -7,7 +7,8 @@ import {
     PUT as updateRecipe,
 } from "@/app/api/recipe/[id]/route";
 import { db } from "@/lib/db";
-import { insertRecipe, resetDatabase } from "../helpers/db";
+import { createSession } from "@/lib/session";
+import { insertRecipe, insertUser, resetDatabase } from "../helpers/db";
 
 beforeEach(resetDatabase);
 
@@ -58,6 +59,24 @@ describe("POST /api/recipe", () => {
             tags: '["breakfast"]',
             favorite: 1,
         });
+    });
+
+    it("gives the recipe to the logged-in user, ignoring any owner in the body", async () => {
+        const other = await insertUser("other@example.com");
+        const userId = await insertUser("me@example.com");
+        await createSession(userId);
+
+        const res = await createRecipe(jsonRequest(base, "POST", { ...validBody, userId: other, user_id: other }));
+        const created = await res.json();
+
+        expect(created.userId).toBe(userId);
+        expect((await db.get("SELECT user_id FROM recipe WHERE id = ?", [created.id])).user_id).toBe(userId);
+    });
+
+    it("leaves the recipe without an owner when logged out", async () => {
+        const created = await (await createRecipe(jsonRequest(base, "POST", validBody))).json();
+        expect(created.userId).toBeNull();
+        expect((await db.get("SELECT user_id FROM recipe WHERE id = ?", [created.id])).user_id).toBeNull();
     });
 
     it("defaults missing tags to [] and favorite to false", async () => {
@@ -121,7 +140,17 @@ describe("PUT /api/recipe/[id]", () => {
         expect(res.status).toBe(200);
         expect(await res.json()).toEqual({ id });
         const updated = await (await getRecipeById(new Request(`${base}/${id}`), params(id))).json();
-        expect(updated).toEqual({ id, title: "New", ingredients: ["a"], instructions: ["b"], tags: ["c"], favorite: true });
+        expect(updated).toEqual({ id, title: "New", ingredients: ["a"], instructions: ["b"], tags: ["c"], favorite: true, userId: null });
+    });
+
+    it("doesn't change the owner, whoever is logged in", async () => {
+        const owner = await insertUser("owner@example.com");
+        const id = await insertRecipe({ userId: owner });
+        await createSession(await insertUser("editor@example.com"));
+
+        const res = await updateRecipe(jsonRequest(`${base}/${id}`, "PUT", validBody), params(id));
+        expect(res.status).toBe(200);
+        expect((await db.get("SELECT user_id FROM recipe WHERE id = ?", [id])).user_id).toBe(owner);
     });
 
     it.each([

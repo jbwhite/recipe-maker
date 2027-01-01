@@ -12,6 +12,7 @@ if (process.env.DATABASE_PATH !== ":memory:") {
 import { afterEach, vi } from "vitest";
 import { cleanup } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
+import { cookieJar, requestHeaders, type SetCookieOptions } from "./helpers/request";
 
 // lib/recipes.ts calls connection() to opt pages out of prerendering. Outside a real
 // Next request it throws, so make it a no-op in tests; the rest of next/server is real.
@@ -20,6 +21,18 @@ vi.mock("next/server", async (importOriginal) => ({
     connection: async () => {},
 }));
 
+// cookies() and headers() also throw outside a real request; back them with plain maps.
+vi.mock("next/headers", () => ({
+    cookies: async () => ({
+        get: (name: string) => cookieJar.get(name),
+        set: (name: string, value: string, options?: SetCookieOptions) => { cookieJar.set(name, { value, options }); },
+        delete: (name: string) => { cookieJar.delete(name); },
+    }),
+    headers: async () => ({ get: (name: string) => requestHeaders.get(name) ?? null }),
+}));
+
 afterEach(() => {
     cleanup();
+    cookieJar.clear();
+    requestHeaders.clear();
 });
