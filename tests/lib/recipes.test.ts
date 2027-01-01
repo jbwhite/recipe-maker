@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { getRecipe, getRecipes } from "@/lib/recipes";
+import { getRecipe, getRecipes, getTags } from "@/lib/recipes";
 import { insertRecipe, resetDatabase } from "../helpers/db";
 
 beforeEach(resetDatabase);
@@ -27,6 +27,15 @@ describe("getRecipes", () => {
         await insertRecipe({ title: "Barley Soup" });
         const second = await insertRecipe({ title: "Marinara Sauce" });
         expect((await getRecipes()).slice(1).map(r => r.id)).toEqual([first, second]);
+    });
+});
+
+describe("getTags", () => {
+    it("returns every tag in use, without duplicates", async () => {
+        await insertRecipe({ tags: ["dinner", "beef"] });
+        await insertRecipe({ tags: ["dinner"] });
+        await insertRecipe({ tags: [] });
+        expect(await getTags()).toEqual(["beef", "dinner"]);
     });
 });
 

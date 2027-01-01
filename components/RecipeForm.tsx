@@ -6,12 +6,17 @@ import Link from "next/link";
 import type { Recipe } from "@/types/recipe";
 import { toList } from "@/lib/recipeInput";
 import FormInput from "./FormInput";
+import TagInput from "./TagInput";
 import TextArea from "./TextArea";
 import { buttonStyles } from "./button";
 
-type RecipeFormProps =
+type RecipeFormProps = (
     | { mode: "create" }
-    | { mode: "edit"; initial: Recipe };
+    | { mode: "edit"; initial: Recipe }
+) & {
+    // Existing tags to suggest while typing in the Tags field.
+    allTags?: string[];
+};
 
 // Shared create/edit form. Create POSTs to /api/recipe; edit PUTs to /api/recipe/[id]
 // (PUT doesn't touch `favorite`, so the checkbox is create-only).
@@ -97,11 +102,12 @@ export default function RecipeForm(props: RecipeFormProps) {
                 rows={6}
             />
 
-            <FormInput
+            <TagInput
                 label="Tags"
                 hint="Separate with commas"
                 value={tags}
-                onChange={(e) => setTags(e.target.value)}
+                onChange={setTags}
+                allTags={props.allTags ?? []}
                 placeholder="dessert, cookies"
             />
 

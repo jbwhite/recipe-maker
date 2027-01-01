@@ -57,6 +57,20 @@ describe("RecipeForm (create)", () => {
         expect(push).toHaveBeenCalledWith("/");
     });
 
+    it("saves an autocompleted tag without an empty one after it", async () => {
+        const user = userEvent.setup();
+        render(<RecipeForm mode="create" allTags={["beverage"]} />);
+
+        await user.type(field("Title"), "Soda");
+        await user.type(field("Ingredients"), "water");
+        await user.type(field("Instructions"), "Pour");
+        await user.type(field("Tags"), "Beve");
+        await user.tab();
+        await user.click(screen.getByRole("button", { name: "Create recipe" }));
+
+        expect(sentBody().tags).toEqual(["beverage"]);
+    });
+
     it("shows an error and stays on the page when saving fails", async () => {
         fetchMock.mockResolvedValue(new Response("{}", { status: 500 }));
         const user = userEvent.setup();
