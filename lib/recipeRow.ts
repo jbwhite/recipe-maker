@@ -7,6 +7,7 @@ export type RecipeRow = {
     instructions: string;
     tags: string;
     favorite: number;
+    user_id: number | null;
 };
 
 // Converts a raw `recipe` table row (JSON text columns, 0/1 favorite) into an API `Recipe`.
@@ -18,5 +19,6 @@ export function toRecipe(row: RecipeRow): Recipe {
         instructions: JSON.parse(row.instructions),
         tags: JSON.parse(row.tags),
         favorite: Boolean(row.favorite),
+        userId: row.user_id,
     };
 }

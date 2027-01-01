@@ -6,6 +6,8 @@ type FormInputProps = {
     onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
     placeholder?: string;
     hint?: string;
+    type?: "text" | "email" | "password";
+    autoComplete?: string;
 };
 
 export const fieldStyles =
@@ -20,6 +22,8 @@ export default function FormInput(props: FormInputProps) {
             {props.hint && <span className="ml-2 text-xs text-zinc-500">{props.hint}</span>}
             <input
                 id={id}
+                type={props.type ?? "text"}
+                autoComplete={props.autoComplete}
                 className={fieldStyles}
                 value={props.value}
                 onChange={props.onChange}

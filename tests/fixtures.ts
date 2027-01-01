@@ -8,6 +8,7 @@ export function makeRecipe(overrides: Partial<Recipe> = {}): Recipe {
         instructions: ["step"],
         tags: [],
         favorite: false,
+        userId: null,
         ...overrides,
     };
 }

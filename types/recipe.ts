@@ -5,4 +5,5 @@ export type Recipe = {
     instructions: string[];
     tags: string[];
     favorite: boolean;
+    userId: number | null; // owner; null if it has none
 }
