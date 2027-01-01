@@ -32,7 +32,7 @@ A single-table recipe CRUD app backed by a local SQLite file.
 
 `ingredients`, `instructions` and `tags` are string arrays stored as JSON text: routes `JSON.stringify` on write; on read, rows are converted with `toRecipe` (`lib/recipeRow.ts`), which parses the JSON columns. `favorite` is stored as `0`/`1` and returned as a boolean.
 
-**Reads** — `lib/recipes.ts` has the shared read queries, `getRecipes()` (alphabetized by title) and `getRecipe(id)` (returns `null` if missing), which return `Recipe` objects. Both server components and the `GET` routes call them. Each calls `await connection()` (from `next/server`) first so that pages using them render per request instead of being prerendered at build time; keep that call in any new read function a page uses, or the page will be built as a stale static snapshot.
+**Reads** — `lib/recipes.ts` has the shared read queries, `getRecipes()` (alphabetized by title) and `getRecipe(id)` (returns `null` if missing), which return `Recipe` objects, and `getTags()` (every tag in use). Both server components and the `GET` routes call them. Each calls `await connection()` (from `next/server`) first so that pages using them render per request instead of being prerendered at build time; keep that call in any new read function a page uses, or the page will be built as a stale static snapshot.
 
 **API routes** (`app/api/recipe/`) — used by client components; writes live here:
 - `route.ts`: `GET` list, `POST` create
@@ -44,12 +44,12 @@ Route handlers receive `params` as a `Promise` and must `await` it (Next 16 conv
 - `app/layout.tsx` — top header (app name, "New recipe" button) and a centered `max-w-4xl` content column.
 - `/` (`app/page.tsx`) renders `RecipeList` (server; loads all recipes), which passes them to `RecipeBrowser` (client). `RecipeBrowser` does search (title, ingredients, tags), tag-chip filtering and a favorites-only toggle in memory, and renders a grid of `RecipeCard`s.
 - `/recipes/[id]` — detail view. `DisplayRecipe` (`components/Recipe.tsx`) is a client component that owns the favorite toggle (`FavoriteButton`): it sends `PATCH` and updates state only after the server confirms, with the button disabled while the request is pending. The page passes the Edit link and `DeleteRecipe` button in through its `actions` prop.
-- `/recipes/create` and `/recipes/[id]/edit` — thin pages around the shared client `RecipeForm` (`mode: "create"` or `"edit"` with `initial`). The edit page is a server component that loads the recipe with `getRecipe`. Ingredients/instructions are entered one per line, tags comma-separated; items are trimmed and empty ones dropped. The favorite checkbox is create-only (`PUT` doesn't touch `favorite`).
+- `/recipes/create` and `/recipes/[id]/edit` — thin pages around the shared client `RecipeForm` (`mode: "create"` or `"edit"` with `initial`). Both pages are server components that load the existing tags with `getTags` (the edit page also loads the recipe) for `TagInput`, which autocompletes the tag being typed. Ingredients/instructions are entered one per line, tags comma-separated; items are trimmed and empty ones dropped. The favorite checkbox is create-only (`PUT` doesn't touch `favorite`).
 - Missing recipes call `notFound()`, which renders `app/not-found.tsx`.
 
 **Styling** — Tailwind only, light mode only: `zinc` grays, `blue-600` accent, white `rounded-lg` cards with `zinc-200` borders. Use `buttonStyles` (`components/button.ts`) for buttons and button-like links, and `Tag` for tag pills.
 
-The shared `Recipe` type lives in `types/recipe.ts`. Pure helpers live in `lib/`: `recipeFilter.ts` (list search/filtering) and `recipeInput.ts` (`toList`, form text parsing).
+The shared `Recipe` type lives in `types/recipe.ts`. Pure helpers live in `lib/`: `recipeFilter.ts` (list search/filtering), `recipeInput.ts` (`toList`, form text parsing) and `tagSuggest.ts` (tag autocomplete).
 
 ## Testing
 
